@@ -1,0 +1,16 @@
+{{define "content"}}{{$f := .D.F}}{{$d := .D}}
+<h1>{{if .D.New}}Add product{{else}}Edit product{{end}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror $f}}
+<div class="form-grid">
+{{input $f "code" "Code" "text" "required" "maxlength=30"}}
+{{input $f "name" "Name" "text" "required" "maxlength=80"}}
+{{input $f "unit" "Unit" "text" "required" "maxlength=15"}}
+{{choose $f "group_id" "Group" .D.Groups}}
+{{input $f "shade" "Shade or strength, 0 = lightest, 100 = darkest" "number" "min=0" "max=100" "step=any"}}
+</div>
+<fieldset class="days"><legend>Contains</legend>{{range .D.Allergens}}{{checkbox $f ($d.Field .ID) .Name}}{{else}}<p class="hint">Add allergens under Cleaning rules first.</p>{{end}}</fieldset>
+{{if not .D.New}}{{checkbox $f "active" "Active"}}{{end}}
+<p class="hint">Shade can stand for colour, taste, smell or any other property that is easy to go up and hard to go down.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form>
+{{end}}

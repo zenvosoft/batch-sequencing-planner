@@ -1,0 +1,28 @@
+{{define "content"}}{{$d := .D}}{{$f := .D.F}}{{$edit := can $ "supervisor"}}
+<h1>Cleaning rules</h1>
+<div class="page-head"><h2>Cleanings</h2>{{if $edit}}<a class="button small" href="/levels/new">Add cleaning</a>{{end}}</div>
+<div class="table-wrap"><table class="stack"><thead><tr><th class="num">Rank</th><th>Cleaning</th><th class="num">Standard time</th><th class="num">Cost</th><th>Release</th><th>Status</th>{{if $edit}}<th></th>{{end}}</tr></thead>
+<tbody>{{range $d.Levels}}<tr><td class="num" data-label="Rank">{{.Rank}}</td><td data-label="Cleaning">{{.Label}}</td><td class="num" data-label="Standard time">{{$.D.Span .Minutes}}</td><td class="num" data-label="Cost">{{num .Cost}}</td><td data-label="Release">{{if .Verify}}by a second person{{else}}not needed{{end}}</td><td data-label="Status">{{template "active" .Active}}</td>{{if $edit}}<td><a href="/levels/{{.ID}}/edit">Edit</a></td>{{end}}</tr>
+{{else}}<tr><td colspan="7" class="empty">No cleanings yet. Start with a light one, such as a rinse, and end with the most thorough one.</td></tr>{{end}}</tbody></table></div>
+{{if $edit}}<form method="post" class="card">{{csrf $}}{{formerror $f}}<h2>Which change needs which cleaning?</h2><div class="form-grid">
+{{choose $f "allergen" "The next product does not have an allergen of the last one" $d.Options}}
+{{choose $f "group" "The products are of different groups" $d.Options}}
+{{choose $f "lighter" "The next product is lighter or milder" $d.Options}}
+{{choose $f "darker" "The next product is darker or stronger" $d.Options}}
+{{choose $f "product" "Any other change of product" $d.Options}}
+{{input $f "shade_step" "Shade differences up to this do not count" "number" "min=0" "max=100" "step=any"}}
+{{input $f "late_weight" "One hour late is worth so many minutes of cleaning" "number" "required" "min=0" "max=10000" "step=any"}}
+{{input $f "site" "Site" "text" "required" "maxlength=100"}}
+{{input $f "currency" "Currency" "text" "required" "maxlength=5"}}</div>
+<button type="submit">Save rules</button><p class="hint">All rules are checked, and the cleaning with the highest rank wins. An empty field means no cleaning. The same product after itself needs none. These rules must come from your own hygiene study and tests.</p></form>{{end}}
+<h2 id="exceptions">Exceptions</h2>
+<div class="table-wrap"><table class="stack"><thead><tr><th>Exception</th><th>By</th>{{if $edit}}<th></th>{{end}}</tr></thead><tbody>{{range $d.Pairs}}<tr><td data-label="Exception"><span>{{.Text}}{{if .Forbidden}} {{badge "bad" "Not allowed"}}{{end}}</span></td><td data-label="By">{{.By}}</td>{{if $edit}}<td><form method="post" action="/pairs/{{.ID}}/remove" data-confirm="Remove this exception?">{{csrf $}}<button class="ghost small" type="submit">Remove</button></form></td>{{end}}</tr>{{else}}<tr><td colspan="3" class="empty">None.</td></tr>{{end}}</tbody></table></div>
+{{if $edit}}<form method="post" action="/pairs" class="card">{{csrf $}}<h2>Add an exception</h2><div class="form-grid">
+{{choose $d.P "from_product" "From product" $d.Products}}{{choose $d.P "from_group" "or from group" $d.GroupsO}}{{choose $d.P "to_product" "To product" $d.Products}}{{choose $d.P "to_group" "or to group" $d.GroupsO}}{{choose $d.P "level_id" "Cleaning (empty = none)" $d.Options}}{{input $d.P "reason" "Reason, such as a test report" "text" "required" "maxlength=200"}}</div>
+{{checkbox $d.P "forbidden" "Never run these directly after each other"}}
+<button type="submit">Save exception</button><p class="hint">An exception replaces the rules above. It can ask for less, except for an allergen. An exception for a product goes before one for a group.</p></form>{{end}}
+<div class="grid two">
+<section class="card"><div class="page-head"><h2>Allergens</h2>{{if $edit}}<a class="button small" href="/allergens/new">Add allergen</a>{{end}}</div><ul class="plain">{{range $d.Allergens}}<li>{{.Label}} {{if not .Active}}{{badge "muted" "Inactive"}}{{end}}{{if $edit}} <a href="/allergens/{{.ID}}/edit">Edit</a>{{end}}</li>{{else}}<li class="hint">None yet.</li>{{end}}</ul></section>
+<section class="card"><div class="page-head"><h2>Groups</h2>{{if $edit}}<a class="button small" href="/groups/new">Add group</a>{{end}}</div><ul class="plain">{{range $d.Groups}}<li>{{.Label}} {{if not .Active}}{{badge "muted" "Inactive"}}{{end}}{{if $edit}} <a href="/groups/{{.ID}}/edit">Edit</a>{{end}}</li>{{else}}<li class="hint">None yet. Examples: organic, sugar-free, kosher.</li>{{end}}</ul></section></div>
+{{template "history" $d.History}}
+{{end}}

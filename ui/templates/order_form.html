@@ -1,0 +1,14 @@
+{{define "content"}}{{$f := .D.F}}
+<h1>{{if .D.New}}Add order{{else}}Edit order{{end}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror $f}}
+<div class="form-grid">
+{{input $f "number" "Order number" "text" "required" "maxlength=40"}}
+{{choose $f "product_id" "Product" .D.Options "required"}}
+{{input $f "qty" "Quantity" "number" "required" "min=0.0001" "step=any"}}
+{{input $f "due" "Must be finished by" "datetime-local" "required"}}
+{{input $f "ready" "Material ready from (empty = now)" "datetime-local"}}
+{{input $f "note" "Note" "text" "maxlength=200"}}
+</div>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form>
+{{end}}

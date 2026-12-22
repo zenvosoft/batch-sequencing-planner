@@ -1,0 +1,9 @@
+{{define "content"}}{{$f := .D.F}}
+<h1>{{if .D.New}}Add {{.D.What}}{{else}}Edit {{.D.What}}{{end}}</h1>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror $f}}
+{{input $f "code" "Code" "text" "required" "maxlength=30"}}
+{{input $f "name" "Name" "text" "required" "maxlength=80"}}
+{{if not .D.New}}{{checkbox $f "active" "Active"}}{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form>
+{{end}}

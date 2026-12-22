@@ -1,0 +1,8 @@
+{{define "content"}}{{$f := .D.F}}
+<div class="page-head"><h1>Orders</h1><div class="actions"><a class="button ghost" href="{{.D.Export}}">Export CSV</a>{{if can $ "supervisor"}}{{if .D.Waiting}}<form method="post" action="/plan-all">{{csrf $}}<button class="ghost" type="submit">Plan all waiting orders</button></form>{{end}}<a class="button" href="/orders/new">Add order</a>{{end}}</div></div>
+<form class="filters" method="get">{{choose $f "state" "State" .D.States}}{{choose $f "line" "Line" .D.Lines}}{{choose $f "product" "Product" .D.Products}}{{input $f "from" "Due from" "date"}}{{input $f "to" "Due to" "date"}}{{input $f "q" "Number or note" "search"}}<button type="submit">Show</button></form>
+<div class="table-wrap"><table class="stack"><thead><tr><th>Order</th><th>Product</th><th class="num">Quantity</th><th>Due</th><th>Line</th><th>State</th><th>Note</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td data-label="Order"><a href="/orders/{{.ID}}">{{.Number}}</a></td><td data-label="Product">{{.Product.Label}}</td><td class="num" data-label="Quantity">{{num .Qty}} {{.Product.Unit}}</td><td data-label="Due"><span>{{datetime .Due}} {{if .Overdue}}{{badge "bad" "Overdue"}}{{end}}</span></td><td data-label="Line">{{if .LineID}}<a href="/lines/{{.LineID}}">{{.Line.Code}}</a>{{else}}–{{end}}</td><td data-label="State">{{template "ostate" .State}}</td><td data-label="Note">{{.Note}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No orders found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

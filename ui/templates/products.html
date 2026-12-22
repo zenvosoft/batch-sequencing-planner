@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Products</h1>{{if can $ "supervisor"}}<a class="button" href="/products/new">Add product</a>{{end}}</div>
+<form class="filters" method="get">{{input .D.F "q" "Code or name" "search"}}<button type="submit">Show</button></form>
+<div class="table-wrap"><table class="stack"><thead><tr><th>Product</th><th>Group</th><th class="num">Shade</th><th>Allergens</th><th>Status</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td data-label="Product"><a href="/products/{{.ID}}">{{.Label}}</a></td><td data-label="Group">{{or .Group "–"}}</td><td class="num" data-label="Shade"><span><i class="shade" style="opacity:{{.Depth}}"></i> {{num .Shade}}</span></td><td data-label="Allergens">{{or .Contains "none"}}</td><td data-label="Status">{{template "active" .Active}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">No products found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

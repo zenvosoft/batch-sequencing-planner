@@ -1,0 +1,12 @@
+{{define "content"}}{{$d := .D}}
+<div class="page-head"><h1>{{$d.Label}} {{if not $d.Active}}{{badge "muted" "Inactive"}}{{end}}</h1><div class="actions">{{if can $ "supervisor"}}{{if $d.Active}}<a class="button" href="/orders/new?product={{$d.ID}}">Add order</a>{{end}}<a class="button ghost" href="/products/{{$d.ID}}/edit">Edit</a>{{end}}</div></div>
+<p>{{if $d.GroupID}}Group {{$d.Group.Label}}. {{end}}Shade {{num $d.Shade}}. {{if $d.Contains}}Contains {{range $i, $a := $d.Contains}}{{if $i}}, {{end}}{{$a.Name}}{{end}}.{{else}}No allergens.{{end}}</p>
+<div class="grid two">
+<section class="card"><h2>Speed</h2><table><thead><tr><th>Line</th><th class="num">{{$d.Unit}} per hour</th></tr></thead><tbody>{{range $d.Rates}}<tr><td><a href="/lines/{{.Line.ID}}">{{.Line.Label}}</a></td><td class="num">{{num .PerHour}}</td></tr>{{else}}<tr><td colspan="2" class="empty">No line can make it yet.</td></tr>{{end}}</tbody></table>
+{{if $d.RunsReal}}<p class="hint">Finished runs made {{num $d.SpeedReal}} {{$d.Unit}} per hour of working time on average. Finished runs: {{$d.RunsReal}}.</p>{{end}}
+{{if can $ "supervisor"}}<form method="post" action="/products/{{$d.ID}}/rates">{{csrf $}}<div class="form-grid">{{choose $d.F "line_id" "Line" $d.Lines "required"}}{{input $d.F "per_hour" "Per hour (0 = does not run there)" "number" "required" "min=0" "step=any"}}</div><button type="submit">Save speed</button></form>{{end}}</section>
+<section class="card"><h2>What may follow</h2><table><thead><tr><th>Next product</th><th>Cleaning</th></tr></thead><tbody>{{range $i, $x := $d.Worst}}{{if lt $i 12}}<tr><td>{{$x.To.Label}}</td><td>{{template "need" $x.Need}}<br><small>{{$x.Need.Why}}</small></td></tr>{{end}}{{else}}<tr><td colspan="2" class="empty">There is no other product.</td></tr>{{end}}</tbody></table><p class="hint">The most cleaning first. <a href="/matrix">All changes</a></p></section></div>
+<h2>Orders</h2>
+<div class="table-wrap"><table class="stack"><thead><tr><th>Order</th><th class="num">Quantity</th><th>Due</th><th>State</th></tr></thead><tbody>{{range $d.Orders}}<tr><td data-label="Order"><a href="/orders/{{.ID}}">{{.Number}}</a></td><td class="num" data-label="Quantity">{{num .Qty}} {{$d.Unit}}</td><td data-label="Due">{{datetime .Due}}</td><td data-label="State">{{template "ostate" .State}}</td></tr>{{else}}<tr><td colspan="4" class="empty">No orders.</td></tr>{{end}}</tbody></table></div>
+{{template "history" $d.History}}
+{{end}}

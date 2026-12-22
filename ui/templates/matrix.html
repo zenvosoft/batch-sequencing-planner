@@ -1,0 +1,9 @@
+{{define "content"}}{{$d := .D}}{{$m := .D.M}}
+<h1>From-to matrix</h1>
+<form class="filters" method="get">{{choose $d.F "line" "Only products of line" $d.Lines}}<button type="submit">Show</button></form>
+{{if $m.Products}}<div class="table-wrap matrix"><table><thead><tr><th>From ↓ to →</th>{{range $m.Products}}<th title="{{.Name}}">{{.Code}}</th>{{end}}</tr></thead>
+<tbody>{{range $i, $row := $m.Rows}}<tr><th title="{{(index $m.Products $i).Name}}">{{(index $m.Products $i).Code}}</th>{{range $k, $n := $row}}<td class="{{if eq $i $k}}self{{else if $n.Forbidden}}never{{else if $n.Level}}lv{{else}}free{{end}}" title="{{$n.Why}}"{{if and $n.Level (ne $i $k)}} style="--deep:{{$d.Deep $n.Level}}%"{{end}}>{{if eq $i $k}}{{else if $n.Forbidden}}✕{{else if $n.Level}}{{$n.Level.Code}}{{else}}–{{end}}</td>{{end}}</tr>{{end}}</tbody></table></div>
+<p class="hint">Products are sorted from light to dark. The darker the field, the more thorough the cleaning. – no cleaning, ✕ not allowed. Point at a field to see the rule.</p>
+<ul class="plain">{{range $d.Levels}}<li><strong>{{.Code}}</strong> {{.Name}}, {{$.D.Span .Minutes}}</li>{{end}}</ul>
+{{else}}<section class="card"><p>There are no products to show.</p></section>{{end}}
+{{end}}

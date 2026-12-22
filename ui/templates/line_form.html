@@ -1,0 +1,18 @@
+{{define "content"}}{{$f := .D.F}}
+<h1>{{if .D.New}}Add line{{else}}Edit line{{end}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror $f}}
+<div class="form-grid">
+{{input $f "code" "Code" "text" "required" "maxlength=30"}}
+{{input $f "name" "Name" "text" "required" "maxlength=80"}}
+{{input $f "from" "Work starts" "time" "required"}}
+{{input $f "to" "Work ends (same as start = 24 hours)" "time" "required"}}
+{{input $f "factor" "Cleaning time in % of the standard" "number" "required" "min=1" "max=1000" "step=any"}}
+{{input $f "max_hours" "Longest running time without cleaning, h (empty = no limit)" "number" "min=0.1" "step=any"}}
+{{choose $f "limit_level" "Cleaning that is due then" .D.Options}}
+</div>
+<fieldset class="days"><legend>Working days</legend>{{range .D.Days}}{{checkbox $f (print "d" .Value) .Label}}{{end}}</fieldset>
+{{if not .D.New}}{{checkbox $f "active" "Active"}}{{end}}
+<p class="hint">If work ends at or before the start time, the shift ends on the next day. Runs and cleanings pause while the line is closed.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form>
+{{end}}

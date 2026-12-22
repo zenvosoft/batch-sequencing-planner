@@ -1,0 +1,11 @@
+{{define "ostate"}}{{if eq . "waiting"}}{{badge "warn" "Waiting"}}{{else if eq . "planned"}}{{badge "info" "Planned"}}{{else if eq . "running"}}{{badge "good" "Running"}}{{else if eq . "done"}}{{badge "muted" "Done"}}{{else}}{{badge "muted" "Cancelled"}}{{end}}{{end}}
+{{define "active"}}{{if .}}{{badge "good" "Active"}}{{else}}{{badge "muted" "Inactive"}}{{end}}{{end}}
+{{define "check"}}{{if eq .Check "open"}}{{badge "warn" "Waits for release"}}{{else if eq .Check "passed"}}{{badge "good" "Released"}} {{.CheckBy}}{{else if eq .Check "failed"}}{{badge "bad" "Not clean"}} {{.CheckBy}}{{else}}no release needed{{end}}{{if .CheckFor}}<br><small>{{.CheckFor}}</small>{{end}}{{end}}
+{{define "need"}}{{if .Forbidden}}{{badge "bad" "Not allowed"}}{{else if .Level}}{{.Level.Name}}{{else}}none{{end}}{{end}}
+{{define "history"}}
+<h2>History</h2>
+<div class="table-wrap"><table class="stack">
+<thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead>
+<tbody>{{range .}}<tr><td data-label="When">{{datetime .CreatedAt}}</td><td data-label="Who">{{.Actor}}</td><td data-label="Action">{{.Action}}</td><td data-label="Detail">{{.Detail}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">No history.</td></tr>{{end}}</tbody></table></div>
+{{end}}

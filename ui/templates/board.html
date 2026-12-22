@@ -1,0 +1,21 @@
+{{define "content"}}{{$d := .D}}
+<div class="page-head"><h1>{{$d.Rules.Site}}</h1><div class="actions">{{if can $ "supervisor"}}{{if $d.Waiting}}<form method="post" action="/plan-all">{{csrf $}}<button type="submit">Plan all waiting orders</button></form>{{end}}<a class="button ghost" href="/orders/new">Add order</a>{{end}}</div></div>
+<div class="stats">
+<div class="stat{{if $d.Waiting}} warn{{end}}"><strong>{{len $d.Waiting}}</strong><span><a href="/orders?state=waiting">Orders not planned</a></span></div>
+<div class="stat{{if $d.LateRuns}} bad{{end}}"><strong>{{$d.LateRuns}}</strong><span>Planned runs that end too late</span></div>
+<div class="stat"><strong>{{$.D.Span $d.Clean}}</strong><span>Cleaning in all plans</span></div>
+<div class="stat{{if $d.Gain}} good{{end}}"><strong>{{$.D.Span $d.Gain}}</strong><span>Cleaning that a better order saves</span></div>
+</div>
+{{if $d.Strips}}
+<section class="gantt card" aria-label="Timetable of all lines">
+<div class="lane head"><span></span><div class="track">{{range $d.Ticks}}<em style="left:{{.Left}}%">{{.Text}}</em>{{end}}</div></div>
+{{range $d.Strips}}<div class="lane"><span><a href="/lines/{{.Line.ID}}">{{.Line.Code}}</a></span><div class="track">{{range .Bars}}<b class="{{.Kind}}" style="left:{{.Left}}%;width:{{.Width}}%" title="{{.Title}}">{{.Text}}</b>{{else}}<em class="nothing">nothing planned</em>{{end}}</div></div>{{end}}
+<p class="hint key"><b class="now"></b> running <b class="run"></b> planned <b class="clean"></b> cleaning <b class="late"></b> ends too late. From now until {{datetime $d.Until}}. Nights and closed times are inside the bars.</p>
+</section>
+<div class="table-wrap"><table class="stack"><thead><tr><th>Line</th><th>Now</th><th>Next</th><th>Cleaning before it</th><th class="num">Runs</th><th class="num">Cleaning</th><th class="num">Too late</th><th></th></tr></thead>
+<tbody>{{range $d.Strips}}{{$l := .}}<tr><td data-label="Line"><a href="/lines/{{.Line.ID}}">{{.Line.Label}}</a></td><td data-label="Now"><span>{{if .Running}}<a href="/orders/{{.Running.ID}}">{{.Running.Number}}</a> {{.Running.Product.Code}}, until {{datetime .RunEnd}}{{else}}standing{{end}}</span></td>{{if .Plan.Steps}}{{$s := index .Plan.Steps 0}}<td data-label="Next"><span><a href="/orders/{{$s.Order.ID}}">{{$s.Order.Number}}</a> {{($l.Product $s.Order.ProductID).Code}}</span></td><td data-label="Before it"><span>{{template "need" $s.Need}}{{if $s.Done}}, done{{end}}</span></td>{{else}}<td data-label="Next">–</td><td data-label="Before it">–</td>{{end}}<td class="num" data-label="Runs">{{len .Plan.Steps}}</td><td class="num" data-label="Cleaning">{{$.D.Span .Plan.Clean}}</td><td class="num" data-label="Too late">{{.Plan.LateRuns}}</td><td>{{if .Potential}}<a href="/lines/{{.Line.ID}}/best">Save {{$.D.Span .Potential}}</a>{{end}}</td></tr>{{end}}</tbody></table></div>
+{{else}}<section class="card"><p>There are no lines yet. Start with <a href="/rules">Cleaning rules</a>, then add lines and products.</p></section>{{end}}
+{{if $d.Checks}}<section class="card attention"><h2>Cleanings that wait for a release</h2><ul>{{range $d.Checks}}<li><a href="/lines/{{.Line.ID}}">{{.Line.Code}}</a>: {{.Level.Name}}, done {{datetime .End}} by {{.By}}</li>{{end}}</ul></section>{{end}}
+{{if $d.Waiting}}<h2>Orders that are not planned</h2>
+<div class="table-wrap"><table class="stack"><thead><tr><th>Order</th><th>Product</th><th class="num">Quantity</th><th>Due</th></tr></thead><tbody>{{range $i, $o := $d.Waiting}}{{if lt $i 15}}<tr><td data-label="Order"><a href="/orders/{{.ID}}">{{.Number}}</a></td><td data-label="Product">{{.Product.Label}}</td><td class="num" data-label="Quantity">{{num .Qty}} {{.Product.Unit}}</td><td data-label="Due"><span>{{datetime .Due}} {{if .Overdue}}{{badge "bad" "Overdue"}}{{end}}</span></td></tr>{{end}}{{end}}</tbody></table></div>{{end}}
+{{end}}

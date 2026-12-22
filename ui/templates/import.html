@@ -1,0 +1,12 @@
+{{define "content"}}
+<h1>Import orders</h1>
+<form method="post" class="card" enctype="multipart/form-data">{{csrf $}}{{formerror .D}}
+<div class="field"><label for="file">CSV file</label><input id="file" type="file" name="file" accept=".csv,.txt,text/csv"></div>
+{{textarea .D "text" "or paste the lines"}}
+<button type="submit">Import</button></form>
+<section class="card"><h2>Format</h2>
+<pre>order,product,quantity,due,ready,note
+4711,CHOC,1200,2026-05-31 14:00,,Customer 7
+4712,NUT,800,2026-06-01,2026-05-31 06:00,</pre>
+<p class="hint">product is the code. A due day without a time means its end. ready and note may be empty. If one line is wrong, nothing is imported. An order number that is already there is refused. Semicolons with decimal commas are accepted, separators for thousands are not. Imported orders wait until you plan them.</p></section>
+{{end}}

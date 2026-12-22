@@ -1,0 +1,12 @@
+{{define "content"}}{{$d := .D}}{{$l := .D.Line}}
+<div class="page-head"><h1>Find a better order for {{$l.Code}}</h1><a class="button ghost" href="/lines/{{$l.ID}}">Back to the plan</a></div>
+{{if $d.Variants}}
+<form class="filters" method="get">{{input $d.F "weight" "One hour late is worth how many minutes of cleaning?" "number" "min=0" "max=10000" "step=any"}}<button type="submit">Calculate</button></form>
+<div class="variants">{{range $d.Variants}}<section class="card{{if eq .Key "best"}} first{{end}}"><h2>{{.Name}}</h2>
+<p class="big-line">{{$.D.Span .Plan.Clean}}</p><p>of cleaning, {{.Plan.Cleanings}} times{{if .Plan.Cost}}, {{num .Plan.Cost}} {{$d.Rules.Currency}}{{end}}<br>{{if .Plan.LateRuns}}<span class="minus">Late runs: {{.Plan.LateRuns}}, {{$.D.Span .Plan.Late}}</span>{{else}}All in time{{end}}<br>Ends {{datetime .Plan.End}}</p>
+{{if .Plan.Forbidden}}<p>{{badge "bad" (print "Changes not allowed: " .Plan.Forbidden)}}</p>{{end}}
+<ol>{{range .Plan.Steps}}{{$p := $d.Product .Order.ProductID}}{{if .Need.Forbidden}}<li class="wash never">not allowed</li>{{else if .Clean}}<li class="wash">{{.Need.Level.Name}}, {{$.D.Span .Clean}}</li>{{end}}<li{{if gt .Late 0.0}} class="minus"{{end}}>{{$p.Code}} <small>{{.Order.Number}}{{if .Order.Frozen}}, frozen{{end}}{{if gt .Late 0.0}}, {{$.D.Span .Late}} late{{end}}</small></li>{{end}}</ol>
+{{if .Same}}<p>{{badge "info" "This is the plan"}}</p>{{else}}<form method="post" action="/lines/{{$l.ID}}/apply">{{csrf $}}<input type="hidden" name="variant" value="{{.Key}}"><input type="hidden" name="ids" value="{{.IDs}}"><button type="submit"{{if ne .Key "best"}} class="ghost"{{end}}>Use this order</button></form>{{end}}</section>{{end}}</div>
+<p class="hint">Score = minutes of cleaning + hours of delay × {{$d.F.Get "weight"}}. The suggested order has the lowest score that was found. {{with index $d.Variants 0}}{{if .Exact}}All orders of the {{$d.Free}} free runs were considered, so there is no better one.{{else}}With {{$d.Free}} free runs there are too many orders to look at all of them. The suggestion is good, but a better one may exist.{{end}}{{end}} Frozen runs keep their place.</p>
+{{else}}<section class="card"><p>There must be at least two runs on the line.</p></section>{{end}}
+{{end}}

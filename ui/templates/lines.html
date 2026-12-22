@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Lines</h1>{{if can $ "supervisor"}}<a class="button" href="/lines/new">Add line</a>{{end}}</div>
+<div class="table-wrap"><table class="stack"><thead><tr><th>Line</th><th>Working time</th><th class="num">Cleaning time</th><th class="num">Time limit</th><th>Status</th></tr></thead>
+<tbody>{{range .D}}<tr><td data-label="Line"><a href="/lines/{{.ID}}">{{.Label}}</a></td><td data-label="Working time">{{.Hours}}</td><td class="num" data-label="Cleaning time">{{num .Factor}}%</td><td class="num" data-label="Time limit">{{if .MaxHours}}{{num .MaxHours}} h{{else}}–{{end}}</td><td data-label="Status">{{template "active" .Active}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">No lines yet.</td></tr>{{end}}</tbody></table></div>
+{{end}}

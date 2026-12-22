@@ -1,0 +1,17 @@
+{{define "content"}}{{$f := .D.F}}
+<h1>{{if .D.New}}Add cleaning{{else}}Edit cleaning{{end}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror $f}}
+<div class="form-grid">
+{{input $f "code" "Code" "text" "required" "maxlength=30"}}
+{{input $f "name" "Name" "text" "required" "maxlength=80"}}
+{{input $f "rank" "Rank, higher = more thorough" "number" "required" "min=1" "max=99"}}
+{{input $f "minutes" "Standard time, minutes" "number" "required" "min=0.5" "max=4320" "step=any"}}
+{{input $f "cost" "Water, chemicals and tests for one cleaning" "number" "min=0" "step=any"}}
+</div>
+{{checkbox $f "verify" "A second person must release the line afterwards"}}
+{{textarea $f "steps" "Steps for the operator"}}
+{{if not .D.New}}{{checkbox $f "active" "Active"}}{{end}}
+<p class="hint">A cleaning must also achieve everything that the cleanings with a lower rank achieve.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form>
+{{end}}
